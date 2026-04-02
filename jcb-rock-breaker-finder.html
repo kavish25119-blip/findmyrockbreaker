@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JCB Rock Breaker Finder</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --yellow: #FFC700;
+    --yellow-dark: #E6B000;
+    --black: #0D0D0D;
+    --dark: #111111;
+    --dark2: #1A1A1A;
+    --dark3: #242424;
+    --mid: #2E2E2E;
+    --border: #333333;
+    --text: #E8E8E8;
+    --muted: #888888;
+    --green: #22C55E;
+    --radius: 6px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--black);
+    color: var(--text);
+    font-family: 'Barlow', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 40px;
+    border-bottom: 1px solid var(--border);
+    background: var(--dark);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo-badge {
+    background: var(--yellow);
+    color: var(--black);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 22px;
+    padding: 4px 14px;
+    letter-spacing: 1px;
+  }
+
+  header h1 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    color: var(--text);
+    letter-spacing: 0.5px;
+  }
+
+  header span {
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 400;
+    margin-left: 4px;
+  }
+
+  .header-badge {
+    margin-left: auto;
+    background: var(--dark3);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+  }
+
+  /* MAIN LAYOUT */
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 48px 24px 80px;
+  }
+
+  /* PROGRESS */
+  .progress-bar {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin-bottom: 48px;
+  }
+
+  .step-dot {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+  }
+
+  .step-dot:last-child { flex: 0; }
+
+  .dot {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    background: var(--dark2);
+    transition: all 0.3s;
+    flex-shrink: 0;
+  }
+
+  .dot.active {
+    border-color: var(--yellow);
+    background: var(--yellow);
+    color: var(--black);
+  }
+
+  .dot.done {
+    border-color: var(--green);
+    background: var(--green);
+    color: white;
+  }
+
+  .dot.done::after { content: '✓'; }
+
+  .step-line {
+    flex: 1;
+    height: 2px;
+    background: var(--border);
+    transition: background 0.3s;
+  }
+
+  .step-line.done { background: var(--green); }
+
+  /* QUESTION SECTION */
+  .question-block {
+    animation: fadeUp 0.4s ease;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .step-label {
+    font-size: 11px;
+    color: var(--yellow);
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .question-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 36px;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 6px;
+    line-height: 1.1;
+  }
+
+  .question-hint {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 32px;
+    line-height: 1.5;
+  }
+
+  /* OPTION CARDS */
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+    margin-bottom: 36px;
+  }
+
+  .option-card {
+    background: var(--dark2);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 18px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .option-card:hover {
+    border-color: #555;
+    background: var(--dark3);
+  }
+
+  .option-card.selected {
+    border-color: var(--yellow);
+    background: rgba(255,199,0,0.06);
+  }
+
+  .option-card.selected::before {
+    content: '✓';
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    color: var(--yellow);
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .option-icon {
+    font-size: 26px;
+    margin-bottom: 10px;
+    display: block;
+  }
+
+  .option-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 4px;
+  }
+
+  .option-desc {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  /* SLIDER QUESTION */
+  .slider-block { margin-bottom: 36px; }
+
+  .slider-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  input[type=range] {
+    width: 100%;
+    -webkit-appearance: none;
+    height: 4px;
+    background: linear-gradient(to right, var(--yellow) 0%, var(--yellow) var(--pct, 50%), var(--border) var(--pct, 50%), var(--border) 100%);
+    border-radius: 4px;
+    outline: none;
+    margin-bottom: 12px;
+  }
+
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px;
+    height: 20px;
+    background: var(--yellow);
+    border-radius: 50%;
+    cursor: pointer;
+    border: 3px solid var(--black);
+    box-shadow: 0 0 0 2px var(--yellow);
+  }
+
+  .slider-value {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--yellow);
+  }
+
+  .slider-value span { font-size: 14px; color: var(--muted); font-family: 'Barlow', sans-serif; margin-left: 4px; }
+
+  /* BUTTONS */
+  .btn-row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .btn-next {
+    background: var(--yellow);
+    color: var(--black);
+    border: none;
+    padding: 14px 36px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: pointer;
+    border-radius: var(--radius);
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+
+  .btn-next:hover { background: var(--yellow-dark); transform: translateY(-1px); }
+  .btn-next:disabled { opacity: 0.3; cursor: not-allowed; transform: none; }
+
+  .btn-back {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 14px 24px;
+    font-family: 'Barlow', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    border-radius: var(--radius);
+    transition: all 0.2s;
+  }
+
+  .btn-back:hover { color: var(--text); border-color: #555; }
+
+  /* RESULTS */
+  .results-header {
+    text-align: center;
+    margin-bottom: 40px;
+    animation: fadeUp 0.4s ease;
+  }
+
+  .results-badge {
+    display: inline-block;
+    background: rgba(34,197,94,0.1);
+    border: 1px solid rgba(34,197,94,0.3);
+    color: var(--green);
+    font-size: 11px;
+    letter-spacing: 2px;
+    padding: 5px 14px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+
+  .results-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 42px;
+    font-weight: 800;
+    color: white;
+    margin-bottom: 8px;
+  }
+
+  .results-sub {
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  /* RESULT CARDS */
+  .result-cards { display: flex; flex-direction: column; gap: 16px; margin-bottom: 40px; }
+
+  .result-card {
+    background: var(--dark2);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px 28px;
+    animation: fadeUp 0.4s ease both;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 16px;
+    align-items: start;
+  }
+
+  .result-card.top-match {
+    border-color: var(--yellow);
+    background: linear-gradient(135deg, rgba(255,199,0,0.04) 0%, var(--dark2) 100%);
+  }
+
+  .match-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--yellow);
+    color: var(--black);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 3px;
+    margin-bottom: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .alt-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--dark3);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    font-size: 10px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 3px;
+    margin-bottom: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .model-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    color: white;
+    margin-bottom: 4px;
+  }
+
+  .model-tagline {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 18px;
+    line-height: 1.4;
+  }
+
+  .specs-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  .spec-item { }
+
+  .spec-label {
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 3px;
+  }
+
+  .spec-value {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: white;
+  }
+
+  .spec-unit {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'Barlow', sans-serif;
+  }
+
+  .features-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    grid-column: 1 / -1;
+  }
+
+  .feature-tag {
+    background: var(--dark3);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 3px;
+  }
+
+  .feature-tag.highlight {
+    border-color: rgba(255,199,0,0.3);
+    color: rgba(255,199,0,0.8);
+    background: rgba(255,199,0,0.04);
+  }
+
+  .card-right { text-align: right; }
+
+  .match-score {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 42px;
+    font-weight: 800;
+    color: var(--yellow);
+    line-height: 1;
+  }
+
+  .match-label {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .btn-enquire {
+    display: inline-block;
+    background: var(--yellow);
+    color: var(--black);
+    border: none;
+    padding: 10px 18px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    border-radius: var(--radius);
+    transition: all 0.2s;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+  }
+
+  .btn-enquire:hover { background: var(--yellow-dark); }
+
+  .btn-enquire.secondary {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 12px;
+    padding: 8px 14px;
+    margin-top: 6px;
+  }
+
+  .btn-enquire.secondary:hover { color: var(--text); border-color: #555; }
+
+  /* RESTART */
+  .restart-row {
+    text-align: center;
+    padding-top: 32px;
+    border-top: 1px solid var(--border);
+  }
+
+  .btn-restart {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 13px;
+    cursor: pointer;
+    text-decoration: underline;
+    padding: 8px;
+    transition: color 0.2s;
+  }
+
+  .btn-restart:hover { color: var(--text); }
+
+  /* SUMMARY BAR */
+  .summary-bar {
+    background: var(--dark3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 20px;
+    margin-bottom: 32px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    animation: fadeUp 0.3s ease;
+  }
+
+  .summary-item { font-size: 12px; color: var(--muted); }
+  .summary-item strong { color: var(--yellow); font-weight: 600; }
+
+  /* WHY BOX */
+  .why-box {
+    background: var(--dark2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-top: 12px;
+    grid-column: 1 / -1;
+  }
+
+  .why-title {
+    font-size: 11px;
+    color: var(--yellow);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .why-text {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* TOOLTIP accent line */
+  .accent-line {
+    width: 40px;
+    height: 3px;
+    background: var(--yellow);
+    margin-bottom: 28px;
+  }
+
+  @media (max-width: 600px) {
+    .options-grid { grid-template-columns: 1fr 1fr; }
+    .specs-grid { grid-template-columns: repeat(2, 1fr); }
+    .result-card { grid-template-columns: 1fr; }
+    .card-right { text-align: left; display: flex; gap: 10px; align-items: center; }
+    header { padding: 12px 20px; }
+    .container { padding: 32px 16px 60px; }
+    .question-title { font-size: 28px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-badge">JCB</div>
+  <div>
+    <h1>Rock Breaker Finder <span>/ Smart Selector</span></h1>
+  </div>
+  <div class="header-badge">PROTOTYPE v1.0</div>
+</header>
+
+<div class="container">
+  <div id="app"></div>
+</div>
+
+<script>
+// ─────────────────────────────────────────
+// JCB BREAKER DATABASE (real model data)
+// ─────────────────────────────────────────
+const BREAKERS = [
+  {
+    id: 'HM012T',
+    name: 'HM012T',
+    series: 'Contractor',
+    tagline: 'Compact breaker for mini excavators & backhoe loaders',
+    carrierMin: 0.5, carrierMax: 2.0,
+    impactEnergy: 130,
+    flowMin: 20, flowMax: 30,
+    pressureMin: 100, pressureMax: 140,
+    bpm: 1200,
+    weight: 50,
+    toolDia: 45,
+    duty: ['light','standard'],
+    applications: ['demolition','trenching','construction'],
+    site: ['open','urban','confined'],
+    material: ['soft','medium'],
+    features: ['Top mount', 'Auto-stop', 'Silenced', 'Ready to use'],
+    silenced: true,
+    urban: true,
+  },
+  {
+    id: 'HM026T',
+    name: 'HM026T',
+    series: 'Contractor',
+    tagline: 'Versatile mid-range breaker for compact excavators',
+    carrierMin: 2.0, carrierMax: 5.0,
+    impactEnergy: 300,
+    flowMin: 25, flowMax: 50,
+    pressureMin: 110, pressureMax: 150,
+    bpm: 1100,
+    weight: 110,
+    toolDia: 60,
+    duty: ['light','standard'],
+    applications: ['demolition','trenching','construction','foundation'],
+    site: ['open','urban','confined'],
+    material: ['soft','medium','hard'],
+    features: ['Universal mount', 'Auto-stop', 'Stroke adjuster', 'Vibro isolation'],
+    silenced: false,
+    urban: true,
+  },
+  {
+    id: 'HM054T',
+    name: 'HM054T',
+    series: 'Contractor',
+    tagline: 'High-performance breaker with stroke adjustment',
+    carrierMin: 4.0, carrierMax: 9.0,
+    impactEnergy: 600,
+    flowMin: 40, flowMax: 80,
+    pressureMin: 120, pressureMax: 160,
+    bpm: 960,
+    weight: 230,
+    toolDia: 75,
+    duty: ['standard','heavy'],
+    applications: ['demolition','quarrying','mining','trenching','foundation'],
+    site: ['open','urban','confined'],
+    material: ['medium','hard'],
+    features: ['Stroke adjuster', 'Auto-stop HM080T+', 'Vibro isolation', 'Rock claw', 'Auto-grease ready'],
+    silenced: false,
+    urban: false,
+  },
+  {
+    id: 'HM080T',
+    name: 'HM080T',
+    series: 'Contractor',
+    tagline: 'Heavy-duty breaker with auto-greasing as standard',
+    carrierMin: 7.0, carrierMax: 14.0,
+    impactEnergy: 1100,
+    flowMin: 60, flowMax: 110,
+    pressureMin: 130, pressureMax: 170,
+    bpm: 750,
+    weight: 380,
+    toolDia: 95,
+    duty: ['standard','heavy'],
+    applications: ['demolition','quarrying','mining','foundation'],
+    site: ['open','urban'],
+    material: ['medium','hard','veryhard'],
+    features: ['Auto-grease standard', 'Auto-stop', 'Accumulator', 'Rock claw', 'Twin oval pins'],
+    silenced: false,
+    urban: false,
+  },
+  {
+    id: 'HM166T',
+    name: 'HM166T',
+    series: 'Professional',
+    tagline: 'Professional-grade breaker for mid-large excavators',
+    carrierMin: 12.0, carrierMax: 22.0,
+    impactEnergy: 2800,
+    flowMin: 80, flowMax: 150,
+    pressureMin: 140, pressureMax: 175,
+    bpm: 600,
+    weight: 720,
+    toolDia: 115,
+    duty: ['heavy'],
+    applications: ['demolition','quarrying','mining','foundation'],
+    site: ['open'],
+    material: ['hard','veryhard'],
+    features: ['Sealed accumulator', 'Internal control valve', 'Energy recovery', 'Auto-grease', 'No special tools needed'],
+    silenced: false,
+    urban: false,
+  },
+  {
+    id: 'HM180T',
+    name: 'HM180T',
+    series: 'Professional',
+    tagline: 'Heavy excavator breaker — maximum productivity',
+    carrierMin: 18.0, carrierMax: 30.0,
+    impactEnergy: 4200,
+    flowMin: 120, flowMax: 200,
+    pressureMin: 150, pressureMax: 180,
+    bpm: 480,
+    weight: 1050,
+    toolDia: 130,
+    duty: ['heavy'],
+    applications: ['demolition','quarrying','mining','foundation'],
+    site: ['open'],
+    material: ['hard','veryhard'],
+    features: ['Max impact energy', 'Internal control valve', 'Sealed accumulator', 'Auto-grease', 'Solid body design'],
+    silenced: false,
+    urban: false,
+  },
+  {
+    id: 'HM360Q',
+    name: 'HM360Q',
+    series: 'Professional',
+    tagline: 'Silenced "Q" variant — ideal for urban and noise-sensitive sites',
+    carrierMin: 22.0, carrierMax: 40.0,
+    impactEnergy: 6800,
+    flowMin: 160, flowMax: 240,
+    pressureMin: 150, pressureMax: 180,
+    bpm: 400,
+    weight: 1650,
+    toolDia: 150,
+    duty: ['heavy'],
+    applications: ['demolition','quarrying','mining'],
+    site: ['open','urban'],
+    material: ['hard','veryhard'],
+    features: ['Q silenced variant', 'Sound suppression', 'Quieter operation', 'Driver comfort', 'Auto-grease'],
+    silenced: true,
+    urban: true,
+  },
+  {
+    id: 'HM3600',
+    name: 'HM3600',
+    series: 'Professional',
+    tagline: 'Top-of-range — designed for the largest excavators and hardest rock',
+    carrierMin: 35.0, carrierMax: 80.0,
+    impactEnergy: 22469,
+    flowMin: 200, flowMax: 350,
+    pressureMin: 160, pressureMax: 200,
+    bpm: 300,
+    weight: 5800,
+    toolDia: 200,
+    duty: ['heavy'],
+    applications: ['quarrying','mining'],
+    site: ['open'],
+    material: ['veryhard'],
+    features: ['Highest impact energy in range', 'Mining-grade construction', 'Accumulator system', 'Professional series'],
+    silenced: false,
+    urban: false,
+  },
+];
+
+// ─────────────────────────────────────────
+// QUESTIONS CONFIG
+// ─────────────────────────────────────────
+const QUESTIONS = [
+  {
+    id: 'application',
+    step: 1,
+    label: 'Step 1 of 6 — Application',
+    title: 'What is the primary application?',
+    hint: 'Select the main task this rock breaker will be used for on site.',
+    type: 'grid',
+    options: [
+      { value: 'demolition', icon: '🏗️', title: 'Demolition', desc: 'Concrete, structures, pavements' },
+      { value: 'quarrying', icon: '⛏️', title: 'Quarrying', desc: 'Rock extraction, oversized breaking' },
+      { value: 'mining', icon: '🪨', title: 'Mining', desc: 'Hard rock, underground & open pit' },
+      { value: 'trenching', icon: '🔧', title: 'Trenching', desc: 'Utility, pipeline, foundation' },
+      { value: 'construction', icon: '🏢', title: 'General Construction', desc: 'Road, building, infrastructure' },
+      { value: 'foundation', icon: '📐', title: 'Foundation Work', desc: 'Piling, deep excavation' },
+    ]
+  },
+  {
+    id: 'carrierWeight',
+    step: 2,
+    label: 'Step 2 of 6 — Carrier Machine',
+    title: 'What is your excavator operating weight?',
+    hint: 'This ensures the breaker size is physically compatible with your machine.',
+    type: 'slider',
+    min: 1, max: 80, default: 12, unit: 'tonnes',
+    marks: ['1t','5t','14t','30t','80t'],
+  },
+  {
+    id: 'material',
+    step: 3,
+    label: 'Step 3 of 6 — Material Hardness',
+    title: 'What material will you be breaking?',
+    hint: 'Harder materials require higher impact energy. Select the closest match.',
+    type: 'grid',
+    options: [
+      { value: 'soft', icon: '🪨', title: 'Soft', desc: 'Asphalt, chalk, soft limestone' },
+      { value: 'medium', icon: '🧱', title: 'Medium', desc: 'Concrete, sandstone, compacted soil (~40 MPa)' },
+      { value: 'hard', icon: '💎', title: 'Hard', desc: 'Granite, hard rock, reinforced concrete (~100 MPa)' },
+      { value: 'veryhard', icon: '🔩', title: 'Very Hard', desc: 'Basalt, quartzite, extremely hard rock (>150 MPa)' },
+    ]
+  },
+  {
+    id: 'duty',
+    step: 4,
+    label: 'Step 4 of 6 — Daily Usage',
+    title: 'How intensively will the breaker be used each day?',
+    hint: 'This determines the required duty rating. Underspecifying leads to premature wear.',
+    type: 'grid',
+    options: [
+      { value: 'light', icon: '🌤️', title: 'Light', desc: 'Up to 4 hrs/day — occasional or intermittent use' },
+      { value: 'standard', icon: '⚙️', title: 'Standard', desc: '4–8 hrs/day — typical construction shift' },
+      { value: 'heavy', icon: '🔥', title: 'Heavy / Continuous', desc: '8+ hrs/day or production-critical operation' },
+    ]
+  },
+  {
+    id: 'site',
+    step: 5,
+    label: 'Step 5 of 6 — Site Conditions',
+    title: 'Describe your work site environment',
+    hint: 'Urban and confined sites have specific requirements for noise, size, and access.',
+    type: 'grid',
+    options: [
+      { value: 'open', icon: '🌄', title: 'Open Site', desc: 'Quarry, field, rural — no noise restrictions' },
+      { value: 'urban', icon: '🏙️', title: 'Urban / Residential', desc: 'Noise limits apply — silenced variant may be required' },
+      { value: 'confined', icon: '🚧', title: 'Confined / Indoor', desc: 'Tight access, low-clearance, warehouse or basement' },
+      { value: 'underwater', icon: '🌊', title: 'Underwater', desc: 'Submerged or partially submerged operation' },
+    ]
+  },
+  {
+    id: 'hydraulicFlow',
+    step: 6,
+    label: 'Step 6 of 6 — Hydraulic Spec',
+    title: 'What is your carrier\'s hydraulic flow rate?',
+    hint: 'Check your excavator spec sheet. If unsure, select the estimated flow — we\'ll match compatible models.',
+    type: 'slider',
+    min: 15, max: 350, default: 80, unit: 'L/min',
+    marks: ['15','50','100','200','350'],
+  },
+];
+
+// ─────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────
+let state = {
+  currentStep: 0,
+  answers: {},
+  showResults: false,
+};
+
+// ─────────────────────────────────────────
+// SCORING ENGINE
+// ─────────────────────────────────────────
+function scoreBreaker(breaker, answers) {
+  let score = 0;
+  let reasons = [];
+
+  const carrier = answers.carrierWeight || 12;
+  const flow = answers.hydraulicFlow || 80;
+  const app = answers.application;
+  const mat = answers.material;
+  const duty = answers.duty;
+  const site = answers.site;
+
+  // Carrier weight fit
+  if (carrier >= breaker.carrierMin && carrier <= breaker.carrierMax) {
+    score += 35;
+  } else if (carrier < breaker.carrierMin) {
+    score -= 40; // too heavy for carrier
+  } else {
+    score -= 15; // slightly oversized
+  }
+
+  // Hydraulic flow fit
+  if (flow >= breaker.flowMin && flow <= breaker.flowMax) {
+    score += 25;
+    reasons.push('Hydraulic flow matches perfectly');
+  } else if (flow < breaker.flowMin) {
+    score -= 20;
+  } else if (flow > breaker.flowMax) {
+    score -= 10;
+  }
+
+  // Material hardness
+  if (breaker.material.includes(mat)) {
+    score += 20;
+    reasons.push('Rated for ' + mat + ' material');
+  } else {
+    score -= 15;
+  }
+
+  // Application
+  if (app && breaker.applications.includes(app)) {
+    score += 15;
+    reasons.push('Designed for ' + app);
+  }
+
+  // Duty
+  if (duty && breaker.duty.includes(duty)) {
+    score += 10;
+    reasons.push('Correct duty rating');
+  } else if (duty === 'heavy' && !breaker.duty.includes('heavy')) {
+    score -= 25;
+  }
+
+  // Site conditions
+  if (site === 'urban' && breaker.silenced) {
+    score += 10;
+    reasons.push('Silenced for urban use');
+  } else if (site === 'urban' && !breaker.urban) {
+    score -= 15;
+  }
+  if (site === 'confined' && breaker.carrierMax <= 9) {
+    score += 8;
+  }
+
+  return { score: Math.max(0, Math.min(100, score + 50)), reasons };
+}
+
+function getRecommendations() {
+  const scored = BREAKERS.map(b => {
+    const { score, reasons } = scoreBreaker(b, state.answers);
+    return { ...b, score, reasons };
+  }).sort((a, b) => b.score - a.score);
+  return scored.slice(0, 3);
+}
+
+// ─────────────────────────────────────────
+// RENDER
+// ─────────────────────────────────────────
+function render() {
+  const app = document.getElementById('app');
+  if (state.showResults) {
+    app.innerHTML = renderResults();
+    bindResultEvents();
+  } else {
+    app.innerHTML = renderQuestion();
+    bindQuestionEvents();
+  }
+}
+
+function renderProgressBar() {
+  let html = '<div class="progress-bar">';
+  QUESTIONS.forEach((q, i) => {
+    const done = i < state.currentStep;
+    const active = i === state.currentStep;
+    html += `<div class="step-dot">
+      <div class="dot ${done ? 'done' : active ? 'active' : ''}">${done ? '' : i + 1}</div>
+    </div>`;
+    if (i < QUESTIONS.length - 1) {
+      html += `<div class="step-line ${done ? 'done' : ''}"></div>`;
+    }
+  });
+  html += '</div>';
+  return html;
+}
+
+function renderQuestion() {
+  const q = QUESTIONS[state.currentStep];
+  let html = renderProgressBar();
+  html += `<div class="question-block">
+    <div class="step-label">${q.label}</div>
+    <div class="accent-line"></div>
+    <h2 class="question-title">${q.title}</h2>
+    <p class="question-hint">${q.hint}</p>`;
+
+  if (q.type === 'grid') {
+    const selected = state.answers[q.id];
+    html += '<div class="options-grid">';
+    q.options.forEach(opt => {
+      html += `<div class="option-card ${selected === opt.value ? 'selected' : ''}" data-value="${opt.value}" data-qid="${q.id}">
+        <span class="option-icon">${opt.icon}</span>
+        <div class="option-title">${opt.title}</div>
+        <div class="option-desc">${opt.desc}</div>
+      </div>`;
+    });
+    html += '</div>';
+  }
+
+  if (q.type === 'slider') {
+    const val = state.answers[q.id] || q.default;
+    const pct = ((val - q.min) / (q.max - q.min)) * 100;
+    html += `<div class="slider-block">
+      <div class="slider-value" id="slider-display">${val}<span>${q.unit}</span></div>
+      <br><br>
+      <div class="slider-labels">
+        ${q.marks.map(m => `<span>${m}</span>`).join('')}
+      </div>
+      <input type="range" id="main-slider" min="${q.min}" max="${q.max}" value="${val}" style="--pct:${pct}%">
+    </div>`;
+  }
+
+  const canProceed = q.type === 'slider' || !!state.answers[q.id];
+
+  html += `<div class="btn-row">
+    ${state.currentStep > 0 ? '<button class="btn-back" id="btn-back">← Back</button>' : ''}
+    <button class="btn-next" id="btn-next" ${!canProceed && q.type !== 'slider' ? 'disabled' : ''}>
+      ${state.currentStep === QUESTIONS.length - 1 ? '🔍 Find My Breaker' : 'Next →'}
+    </button>
+  </div>`;
+
+  html += '</div>';
+  return html;
+}
+
+function renderResults() {
+  const recs = getRecommendations();
+  const ans = state.answers;
+
+  const appMap = { demolition:'Demolition', quarrying:'Quarrying', mining:'Mining', trenching:'Trenching', construction:'Construction', foundation:'Foundation Work' };
+  const matMap = { soft:'Soft', medium:'Medium', hard:'Hard', veryhard:'Very Hard' };
+  const dutyMap = { light:'Light (<4h)', standard:'Standard (4–8h)', heavy:'Heavy (8h+)' };
+  const siteMap = { open:'Open Site', urban:'Urban', confined:'Confined', underwater:'Underwater' };
+
+  let html = `
+    <div class="results-header">
+      <div class="results-badge">✓ Match Found</div>
+      <div class="results-title">Your Recommended Breakers</div>
+      <p class="results-sub">Based on your 6 inputs, here are the best JCB models for your job</p>
+    </div>
+
+    <div class="summary-bar">
+      ${ans.application ? `<div class="summary-item">Application: <strong>${appMap[ans.application]}</strong></div>` : ''}
+      ${ans.carrierWeight ? `<div class="summary-item">Carrier: <strong>${ans.carrierWeight}t</strong></div>` : ''}
+      ${ans.material ? `<div class="summary-item">Material: <strong>${matMap[ans.material]}</strong></div>` : ''}
+      ${ans.duty ? `<div class="summary-item">Duty: <strong>${dutyMap[ans.duty]}</strong></div>` : ''}
+      ${ans.site ? `<div class="summary-item">Site: <strong>${siteMap[ans.site]}</strong></div>` : ''}
+      ${ans.hydraulicFlow ? `<div class="summary-item">Flow: <strong>${ans.hydraulicFlow} L/min</strong></div>` : ''}
+    </div>
+
+    <div class="result-cards">`;
+
+  recs.forEach((b, i) => {
+    const isTop = i === 0;
+    const score = Math.round(b.score);
+
+    html += `<div class="result-card ${isTop ? 'top-match' : ''}" style="animation-delay:${i*0.1}s">
+      <div>
+        <div class="${isTop ? 'match-badge' : 'alt-badge'}">${isTop ? '⭐ Best Match' : i === 1 ? 'Alternative' : 'Also Consider'}</div>
+        <div class="model-name">JCB ${b.name}</div>
+        <div class="model-tagline">${b.tagline}</div>
+
+        <div class="specs-grid">
+          <div class="spec-item">
+            <div class="spec-label">Impact Energy</div>
+            <div class="spec-value">${b.impactEnergy.toLocaleString()} <span class="spec-unit">J</span></div>
+          </div>
+          <div class="spec-item">
+            <div class="spec-label">Carrier Weight</div>
+            <div class="spec-value">${b.carrierMin}–${b.carrierMax} <span class="spec-unit">t</span></div>
+          </div>
+          <div class="spec-item">
+            <div class="spec-label">Flow Rate</div>
+            <div class="spec-value">${b.flowMin}–${b.flowMax} <span class="spec-unit">L/min</span></div>
+          </div>
+          <div class="spec-item">
+            <div class="spec-label">Blow Rate</div>
+            <div class="spec-value">${b.bpm} <span class="spec-unit">BPM</span></div>
+          </div>
+          <div class="spec-item">
+            <div class="spec-label">Breaker Weight</div>
+            <div class="spec-value">${b.weight} <span class="spec-unit">kg</span></div>
+          </div>
+          <div class="spec-item">
+            <div class="spec-label">Tool Diameter</div>
+            <div class="spec-value">${b.toolDia} <span class="spec-unit">mm</span></div>
+          </div>
+        </div>
+
+        <div class="features-list">
+          ${b.features.map((f, fi) => `<span class="feature-tag ${fi < 2 && isTop ? 'highlight' : ''}">${f}</span>`).join('')}
+        </div>
+
+        ${isTop && b.reasons.length ? `<div class="why-box">
+          <div class="why-title">Why this model?</div>
+          <div class="why-text">${b.reasons.join(' · ')}</div>
+        </div>` : ''}
+      </div>
+
+      <div class="card-right">
+        <div class="match-score">${score}%</div>
+        <div class="match-label">match score</div>
+        <button class="btn-enquire">Request Quote</button><br>
+        <button class="btn-enquire secondary">Download Spec</button>
+      </div>
+    </div>`;
+  });
+
+  html += `</div>
+
+    <div class="restart-row">
+      <button class="btn-restart" id="btn-restart">← Start Over with different inputs</button>
+    </div>`;
+
+  return html;
+}
+
+// ─────────────────────────────────────────
+// EVENT BINDING
+// ─────────────────────────────────────────
+function bindQuestionEvents() {
+  const q = QUESTIONS[state.currentStep];
+
+  document.querySelectorAll('.option-card').forEach(card => {
+    card.addEventListener('click', () => {
+      const qid = card.dataset.qid;
+      const val = card.dataset.value;
+      state.answers[qid] = val;
+      document.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      document.getElementById('btn-next').disabled = false;
+    });
+  });
+
+  const slider = document.getElementById('main-slider');
+  if (slider) {
+    state.answers[q.id] = parseInt(slider.value);
+    slider.addEventListener('input', () => {
+      const val = parseInt(slider.value);
+      const pct = ((val - q.min) / (q.max - q.min)) * 100;
+      slider.style.setProperty('--pct', pct + '%');
+      document.getElementById('slider-display').innerHTML = `${val}<span>${q.unit}</span>`;
+      state.answers[q.id] = val;
+    });
+  }
+
+  const btnNext = document.getElementById('btn-next');
+  if (btnNext) {
+    btnNext.addEventListener('click', () => {
+      if (state.currentStep < QUESTIONS.length - 1) {
+        state.currentStep++;
+        render();
+      } else {
+        state.showResults = true;
+        render();
+      }
+    });
+  }
+
+  const btnBack = document.getElementById('btn-back');
+  if (btnBack) {
+    btnBack.addEventListener('click', () => {
+      state.currentStep--;
+      render();
+    });
+  }
+}
+
+function bindResultEvents() {
+  const restart = document.getElementById('btn-restart');
+  if (restart) {
+    restart.addEventListener('click', () => {
+      state = { currentStep: 0, answers: {}, showResults: false };
+      render();
+    });
+  }
+
+  document.querySelectorAll('.btn-enquire').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      if (btn.textContent.trim() === 'Request Quote') {
+        alert('In the live version, this would open a JCB dealer enquiry form pre-filled with your selected model and specifications.');
+      } else {
+        alert('In the live version, this would download the official JCB spec sheet PDF for this model.');
+      }
+    });
+  });
+}
+
+// ─────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────
+render();
+</script>
+</body>
+</html>
